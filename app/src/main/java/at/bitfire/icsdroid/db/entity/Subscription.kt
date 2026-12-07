@@ -53,7 +53,14 @@ data class Subscription(
     val color: Int? = null,
 
     /** The user given user agent string to use for HTTP requests. */
-    val customUserAgent: String? = null
+    val customUserAgent: String? = null,
+
+    /**
+     * "Convert To TZ": IANA zone ID (e.g. `America/Vancouver`). If set, all timed events are shown
+     * with the wall-clock time of this zone. `null` = keep original time zones.
+     */
+    @ColumnInfo(defaultValue = "NULL")
+    val convertToTimeZone: String? = null
 ) {
     constructor(json: JSONObject): this(
         url = json.getString(JSON_URL).toUri(),
@@ -68,6 +75,7 @@ data class Subscription(
         ignoreDescription = json.getStringOrNull(JSON_IGNORE_DESCRIPTION).toBoolean(),
         color = json.getStringOrNull(JSON_COLOR)?.toIntOrNull(),
         customUserAgent = json.getStringOrNull(CUSTOM_USER_AGENT),
+        convertToTimeZone = json.getStringOrNull(JSON_CONVERT_TO_TZ),
     )
 
     /**
@@ -95,6 +103,7 @@ data class Subscription(
         put(JSON_IGNORE_DESCRIPTION, ignoreDescription)
         color?.let { put(JSON_COLOR, it) }
         customUserAgent?.let { put(CUSTOM_USER_AGENT, it) }
+        convertToTimeZone?.let { put(JSON_CONVERT_TO_TZ, it) }
     }
 
 
@@ -111,6 +120,7 @@ data class Subscription(
         const val JSON_IGNORE_DESCRIPTION = "ignoreDescription"
         const val JSON_COLOR = "color"
         const val CUSTOM_USER_AGENT = "customUserAgent"
+        const val JSON_CONVERT_TO_TZ = "convertToTimeZone"
     }
 
 }

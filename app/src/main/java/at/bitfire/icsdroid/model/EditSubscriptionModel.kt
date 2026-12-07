@@ -121,7 +121,8 @@ class EditSubscriptionModel @AssistedInject constructor(
                     defaultAlarmMinutes = defaultAlarmMinutes,
                     defaultAllDayAlarmMinutes = defaultAllDayAlarmMinutes,
                     ignoreEmbeddedAlerts = ignoreAlerts,
-                    ignoreDescription = ignoreDescription
+                    ignoreDescription = ignoreDescription,
+                    convertToTimeZone = convertToTimeZone
                 )
                 db.subscriptionsDao().update(newSubscription)
 

@@ -227,6 +227,7 @@ class AddSubscriptionModel @AssistedInject constructor(
                     defaultAlarmMinutes = defaultAlarmMinutes,
                     defaultAllDayAlarmMinutes = defaultAllDayAlarmMinutes,
                     ignoreDescription = ignoreDescription,
+                    convertToTimeZone = convertToTimeZone,
                 )
 
                 /** A list of all the ids of the inserted rows */

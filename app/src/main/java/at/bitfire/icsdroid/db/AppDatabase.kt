@@ -29,7 +29,7 @@ import javax.inject.Singleton
 @TypeConverters(Converters::class)
 @Database(
     entities = [Subscription::class, Credential::class],
-    version = 5,
+    version = 6,
     autoMigrations = [
         AutoMigration (
             from = 1,
@@ -46,6 +46,10 @@ import javax.inject.Singleton
         AutoMigration (
             from = 4,
             to = 5
+        ),
+        AutoMigration (
+            from = 5,
+            to = 6
         )
     ]
 )

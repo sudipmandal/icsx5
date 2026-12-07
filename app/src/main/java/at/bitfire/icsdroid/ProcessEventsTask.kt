@@ -17,6 +17,8 @@ import at.bitfire.icsdroid.calendar.LocalCalendar
 import at.bitfire.icsdroid.calendar.LocalEvent
 import at.bitfire.icsdroid.db.AppDatabase
 import at.bitfire.icsdroid.db.entity.Subscription
+import at.bitfire.icsdroid.tz.IanaTimeZones
+import at.bitfire.icsdroid.tz.WallClockConverter
 import at.bitfire.icsdroid.ui.NotificationUtils
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -70,6 +72,7 @@ class ProcessEventsTask(
 
     suspend fun sync(): Boolean {
         Thread.currentThread().contextClassLoader = context.classLoader
+        IanaTimeZones.init(context)
 
         try {
             processEvents()
@@ -166,8 +169,16 @@ class ProcessEventsTask(
             ) {
                 InputStreamReader(data, contentType?.charset() ?: Charsets.UTF_8).use { reader ->
                     try {
-                        val events = Event.eventsFromReader(reader)
-                        processEvents(events, forceResync)
+                        val convertTo = subscription.convertToTimeZone?.takeIf { IanaTimeZones.isValid(it) }
+                        val events = if (convertTo != null) {
+                            Log.i(Constants.TAG, "Converting events to wall-clock time of $convertTo (IANA ${IanaTimeZones.version})")
+                            val converter = WallClockConverter(convertTo, IanaTimeZones.windowsZones)
+                            val ics = converter.normalizeTzids(reader.readText())
+                            converter.convert(Event.eventsFromReader(java.io.StringReader(ics)))
+                        } else
+                            Event.eventsFromReader(reader)
+                        // time zone conversion depends on device zone and tz rules, so always rewrite events
+                        processEvents(events, forceResync || subscription.convertToTimeZone != null)
 
                         Log.i(Constants.TAG, "Calendar sync successful, ETag=$eTag, lastModified=$lastModified")
                         db.subscriptionsDao().updateStatusSuccess(subscription.id, eTag, lastModified)
