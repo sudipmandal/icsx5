@@ -21,8 +21,8 @@ android {
         minSdk = 23
         targetSdk = 36
 
-        versionCode = 92
-        versionName = "2.4.3"
+        versionCode = 93
+        versionName = "2.4.4"
 
         setProperty("archivesBaseName", "icsx5-$versionCode-$versionName")
 
@@ -103,6 +103,51 @@ android {
     }
 }
 
+/*
+ * "Convert To TZ": download the latest IANA tz database and the Unicode CLDR Windows→IANA
+ * mapping at build time and compile them into app assets, so every build ships current rules
+ * (independent of the tz data on the device). Override with -PtzdataUrl=… if needed.
+ */
+val tzdbOutDir = layout.buildDirectory.dir("generated/tzdb/assets")
+val tzdbCompiler: Configuration by configurations.creating
+dependencies { tzdbCompiler(libs.threetenbp) }
+
+val compileIanaTzdb by tasks.registering {
+    val tzdataUrl = (findProperty("tzdataUrl") as String?) ?: "https://data.iana.org/time-zones/tzdata-latest.tar.gz"
+    val windowsZonesUrl = "https://raw.githubusercontent.com/unicode-org/cldr/main/common/supplemental/windowsZones.xml"
+    val outDir = tzdbOutDir
+    val compilerCp = tzdbCompiler
+    val work = layout.buildDirectory.dir("tzdb-work")
+    outputs.dir(outDir)
+    outputs.upToDateWhen { false }      // always fetch the latest release
+    doLast {
+        val workDir = work.get().asFile.apply { deleteRecursively(); mkdirs() }
+        val tarball = File(workDir, "tzdata.tar.gz")
+        uri(tzdataUrl).toURL().openStream().use { input -> tarball.outputStream().use { input.copyTo(it) } }
+        val extract = File(workDir, "src").apply { mkdirs() }
+        providers.exec { commandLine("tar", "xzf", tarball.absolutePath, "-C", extract.absolutePath) }.result.get()
+        val version = File(extract, "version").readText().trim()
+        val versionDir = File(workDir, "compile/$version").apply { mkdirs() }
+        listOf("africa", "antarctica", "asia", "australasia", "backward", "etcetera", "europe", "northamerica", "southamerica", "leapseconds")
+            .forEach { File(extract, it).copyTo(File(versionDir, it), overwrite = true) }
+        val datDir = File(workDir, "dat")
+        providers.javaexec {
+            classpath = compilerCp
+            mainClass.set("org.threeten.bp.zone.TzdbZoneRulesCompiler")
+            args("-srcdir", File(workDir, "compile").absolutePath, "-dstdir", datDir.absolutePath, "-unpacked")
+        }.result.get()
+        val dest = File(outDir.get().asFile, "tzdb").apply { deleteRecursively(); mkdirs() }
+        File(datDir, "TZDB.dat").copyTo(File(dest, "TZDB.dat"), overwrite = true)
+        File(extract, "zone1970.tab").copyTo(File(dest, "zone1970.tab"), overwrite = true)
+        File(dest, "version").writeText(version)
+        uri(windowsZonesUrl).toURL().openStream().use { input -> File(dest, "windowsZones.xml").outputStream().use { input.copyTo(it) } }
+        logger.lifecycle("Bundled IANA tzdata $version")
+    }
+}
+
+android.sourceSets.getByName("main").assets.srcDir(tzdbOutDir)
+tasks.named("preBuild") { dependsOn(compileIanaTzdb) }
+
 configurations {
     configureEach {
         // exclude modules which are in conflict with system libraries
@@ -124,6 +169,8 @@ dependencies {
 
     implementation(libs.bitfire.cert4android)
     implementation(libs.bitfire.synctools)
+    // IANA time zone rules for "Convert To TZ"; data is compiled from latest tzdata, see compileIanaTzdb
+    implementation(variantOf(libs.threetenbp) { classifier("no-tzdb") })
 
     implementation(libs.compose.dialogs.color)
     implementation(libs.compose.dialogs.core)

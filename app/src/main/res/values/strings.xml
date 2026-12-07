@@ -87,6 +87,11 @@
     <string name="default_alarm_dialog_hint">Minutes before event</string>
     <string name="add_calendar_advanced_title">Advanced</string>
     <string name="add_calendar_description_title">Ignore DESCRIPTION field</string>
+    <string name="convert_tz_title">Convert To TZ</string>
+    <string name="convert_tz_none">None (keep original time zones)</string>
+    <string name="convert_tz_summary">Optional. Shows all timed events at the wall-clock time of this zone. IANA tzdata %1$s.</string>
+    <string name="convert_tz_search">Search time zones</string>
+    <string name="convert_tz_clear_search">Clear search</string>
     <string name="add_calendar_description_summary">If enabled, the DESCRIPTION field will be removed from events. Helpful if it contains spammy information.</string>
     <string name="add_calendar_custom_user_agent_title">Use custom user agent</string>
     <string name="add_calendar_custom_user_agent_label">Custom user agent string</string>

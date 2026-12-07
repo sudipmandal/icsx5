@@ -36,6 +36,7 @@ import at.bitfire.icsdroid.R
 import at.bitfire.icsdroid.calendar.LocalCalendar
 import at.bitfire.icsdroid.ui.partials.ColorPickerDialog
 import at.bitfire.icsdroid.ui.partials.SwitchSetting
+import at.bitfire.icsdroid.ui.partials.TimeZonePicker
 import at.bitfire.icsdroid.ui.theme.AppTheme
 
 @Composable
@@ -53,6 +54,8 @@ fun SubscriptionSettingsComposable(
     defaultAllDayAlarmMinutesChanged: (String) -> Unit,
     ignoreDescription: Boolean,
     onIgnoreDescriptionChanged: (Boolean) -> Unit,
+    convertToTimeZone: String?,
+    onConvertToTimeZoneChanged: (String?) -> Unit,
     isCreating: Boolean,
     modifier: Modifier = Modifier
 ) {
@@ -189,6 +192,14 @@ fun SubscriptionSettingsComposable(
             checked = ignoreDescription,
             onCheckedChange = onIgnoreDescriptionChanged
         )
+
+        // Convert To TZ
+        TimeZonePicker(
+            value = convertToTimeZone,
+            onValueChange = onConvertToTimeZoneChanged,
+            enabled = !isCreating,
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
     }
 }
 
@@ -210,6 +221,8 @@ fun SubscriptionSettingsComposable_Preview() {
             defaultAllDayAlarmMinutesChanged = {},
             ignoreDescription = false,
             onIgnoreDescriptionChanged = {},
+            convertToTimeZone = "America/Vancouver",
+            onConvertToTimeZoneChanged = {},
             isCreating = true
         )
     }

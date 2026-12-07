@@ -103,6 +103,8 @@ fun AddSubscriptionScreen(
             onDefaultAllDayAlarmMinutesChange = ::setDefaultAllDayAlarmMinutes,
             ignoreDescription = uiState.ignoreDescription,
             onIgnoreDescriptionChange = ::setIgnoreDescription,
+            convertToTimeZone = uiState.convertToTimeZone,
+            onConvertToTimeZoneChange = ::setConvertToTimeZone,
             showNextButton = model.uiState.showNextButton,
             isVerifyingUrl = model.uiState.isVerifyingUrl,
             isCreating = model.uiState.isCreating,
@@ -165,6 +167,8 @@ fun AddSubscriptionScreen(
     onDefaultAllDayAlarmMinutesChange: (String) -> Unit,
     ignoreDescription: Boolean,
     onIgnoreDescriptionChange: (Boolean) -> Unit,
+    convertToTimeZone: String?,
+    onConvertToTimeZoneChange: (String?) -> Unit,
     showNextButton: Boolean,
     isVerifyingUrl: Boolean,
     isCreating: Boolean,
@@ -226,6 +230,8 @@ fun AddSubscriptionScreen(
                     defaultAllDayAlarmMinutesChanged = onDefaultAllDayAlarmMinutesChange,
                     ignoreDescription = ignoreDescription,
                     onIgnoreDescriptionChanged = onIgnoreDescriptionChange,
+                    convertToTimeZone = convertToTimeZone,
+                    onConvertToTimeZoneChanged = onConvertToTimeZoneChange,
                     isCreating = isCreating,
                     modifier = Modifier
                         .fillMaxSize()

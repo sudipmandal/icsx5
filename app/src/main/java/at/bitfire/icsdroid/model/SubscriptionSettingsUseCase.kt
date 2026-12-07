@@ -26,6 +26,7 @@ class SubscriptionSettingsUseCase(initialUiState: UiState = UiState()) {
         val defaultAllDayAlarmMinutes: Long? = null,
         // advanced settings
         val ignoreDescription: Boolean = false,
+        val convertToTimeZone: String? = null,
 
         // credentials
         val requiresAuth: Boolean = false,
@@ -83,6 +84,10 @@ class SubscriptionSettingsUseCase(initialUiState: UiState = UiState()) {
         uiState = uiState.copy(ignoreDescription = value)
     }
 
+    fun setConvertToTimeZone(value: String?) {
+        uiState = uiState.copy(convertToTimeZone = value?.takeIf { it.isNotBlank() })
+    }
+
     fun update(subscription: Subscription, credential: Credential?) {
         uiState = uiState.copy(
             url = subscription.url.toString(),
@@ -93,6 +98,7 @@ class SubscriptionSettingsUseCase(initialUiState: UiState = UiState()) {
             defaultAlarmMinutes = subscription.defaultAlarmMinutes,
             defaultAllDayAlarmMinutes = subscription.defaultAllDayAlarmMinutes,
             ignoreDescription = subscription.ignoreDescription,
+            convertToTimeZone = subscription.convertToTimeZone,
 
             requiresAuth = credential != null,
             username = credential?.username,
@@ -109,6 +115,7 @@ class SubscriptionSettingsUseCase(initialUiState: UiState = UiState()) {
             && uiState.defaultAlarmMinutes == subscription.defaultAlarmMinutes
             && uiState.defaultAllDayAlarmMinutes == subscription.defaultAllDayAlarmMinutes
             && uiState.ignoreDescription == subscription.ignoreDescription
+            && uiState.convertToTimeZone == subscription.convertToTimeZone
 
     fun setRequiresAuth(value: Boolean) {
         uiState = uiState.copy(requiresAuth = value)

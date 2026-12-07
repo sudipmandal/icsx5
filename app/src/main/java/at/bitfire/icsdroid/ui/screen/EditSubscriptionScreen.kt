@@ -88,6 +88,8 @@ fun EditSubscriptionScreen(
             defaultAllDayAlarmMinutesChanged = ::setDefaultAllDayAlarmMinutes,
             ignoreDescription = uiState.ignoreDescription,
             onIgnoreDescriptionChanged = ::setIgnoreDescription,
+            convertToTimeZone = uiState.convertToTimeZone,
+            onConvertToTimeZoneChanged = ::setConvertToTimeZone,
             isCreating = false,
             requiresAuth = uiState.requiresAuth,
             username = uiState.username,
@@ -125,6 +127,8 @@ fun EditSubscriptionScreen(
     defaultAllDayAlarmMinutesChanged: (String) -> Unit,
     ignoreDescription: Boolean,
     onIgnoreDescriptionChanged: (Boolean) -> Unit,
+    convertToTimeZone: String? = null,
+    onConvertToTimeZoneChanged: (String?) -> Unit = {},
     isCreating: Boolean,
     requiresAuth: Boolean,
     username: String? = null,
@@ -167,6 +171,8 @@ fun EditSubscriptionScreen(
                 defaultAllDayAlarmMinutesChanged = defaultAllDayAlarmMinutesChanged,
                 ignoreDescription = ignoreDescription,
                 onIgnoreDescriptionChanged = onIgnoreDescriptionChanged,
+                convertToTimeZone = convertToTimeZone,
+                onConvertToTimeZoneChanged = onConvertToTimeZoneChanged,
                 isCreating = isCreating
             )
 
