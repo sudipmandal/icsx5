@@ -1,3 +1,5 @@
+import java.net.URI
+import org.gradle.kotlin.dsl.support.serviceOf
 import com.mikepenz.aboutlibraries.plugin.DuplicateMode
 
 plugins {
@@ -116,32 +118,33 @@ val compileIanaTzdb by tasks.registering {
     val tzdataUrl = (findProperty("tzdataUrl") as String?) ?: "https://data.iana.org/time-zones/tzdata-latest.tar.gz"
     val windowsZonesUrl = "https://raw.githubusercontent.com/unicode-org/cldr/main/common/supplemental/windowsZones.xml"
     val outDir = tzdbOutDir
-    val compilerCp = tzdbCompiler
+    val compilerCp: FileCollection = files(tzdbCompiler)
+    val execOps = project.serviceOf<org.gradle.process.ExecOperations>()
     val work = layout.buildDirectory.dir("tzdb-work")
     outputs.dir(outDir)
     outputs.upToDateWhen { false }      // always fetch the latest release
     doLast {
         val workDir = work.get().asFile.apply { deleteRecursively(); mkdirs() }
         val tarball = File(workDir, "tzdata.tar.gz")
-        uri(tzdataUrl).toURL().openStream().use { input -> tarball.outputStream().use { input.copyTo(it) } }
+        URI(tzdataUrl).toURL().openStream().use { input -> tarball.outputStream().use { input.copyTo(it) } }
         val extract = File(workDir, "src").apply { mkdirs() }
-        providers.exec { commandLine("tar", "xzf", tarball.absolutePath, "-C", extract.absolutePath) }.result.get()
+        execOps.exec { commandLine("tar", "xzf", tarball.absolutePath, "-C", extract.absolutePath) }
         val version = File(extract, "version").readText().trim()
         val versionDir = File(workDir, "compile/$version").apply { mkdirs() }
         listOf("africa", "antarctica", "asia", "australasia", "backward", "etcetera", "europe", "northamerica", "southamerica", "leapseconds")
             .forEach { File(extract, it).copyTo(File(versionDir, it), overwrite = true) }
         val datDir = File(workDir, "dat")
-        providers.javaexec {
+        execOps.javaexec {
             classpath = compilerCp
             mainClass.set("org.threeten.bp.zone.TzdbZoneRulesCompiler")
             args("-srcdir", File(workDir, "compile").absolutePath, "-dstdir", datDir.absolutePath, "-unpacked")
-        }.result.get()
+        }
         val dest = File(outDir.get().asFile, "tzdb").apply { deleteRecursively(); mkdirs() }
         File(datDir, "TZDB.dat").copyTo(File(dest, "TZDB.dat"), overwrite = true)
         File(extract, "zone1970.tab").copyTo(File(dest, "zone1970.tab"), overwrite = true)
         File(dest, "version").writeText(version)
-        uri(windowsZonesUrl).toURL().openStream().use { input -> File(dest, "windowsZones.xml").outputStream().use { input.copyTo(it) } }
-        logger.lifecycle("Bundled IANA tzdata $version")
+        URI(windowsZonesUrl).toURL().openStream().use { input -> File(dest, "windowsZones.xml").outputStream().use { input.copyTo(it) } }
+        println("Bundled IANA tzdata $version")
     }
 }
 
