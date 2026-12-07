@@ -89,7 +89,7 @@
     <string name="add_calendar_description_title">Ignore DESCRIPTION field</string>
     <string name="convert_tz_title">Convert To TZ</string>
     <string name="convert_tz_none">None (keep original time zones)</string>
-    <string name="convert_tz_summary">Optional. Shows all timed events at the wall-clock time of this zone. IANA tzdata %1$s.</string>
+    <string name="convert_tz_summary">Optional. Converts all timed events to this time zone. IANA tzdata %1$s.</string>
     <string name="convert_tz_search">Search time zones</string>
     <string name="convert_tz_clear_search">Clear search</string>
     <string name="add_calendar_description_summary">If enabled, the DESCRIPTION field will be removed from events. Helpful if it contains spammy information.</string>

@@ -19,29 +19,26 @@ import java.util.LinkedList
 import java.util.TimeZone
 
 /**
- * Implements the "Convert To TZ" option (wall-clock mode).
+ * Implements the "Convert To TZ" option.
  *
- * Android calendar apps always render events in the *device* time zone. To make every event of a
- * subscription show the wall-clock time of the chosen target zone – regardless of the zone the
- * event was created in and regardless of the device zone – each event time is
+ * Every timed event of a subscription is normalized to the chosen target zone:
  *
- * 1. resolved to an absolute instant using IANA rules for its source zone. Windows zone names
- *    used by Outlook/Exchange (e.g. `Pacific Standard Time`) are mapped to IANA via the Unicode
- *    CLDR `windowsZones.xml` table, so outdated embedded VTIMEZONE rules (e.g. DST for
- *    `British Columbia Standard Time`) are not used,
- * 2. converted to the wall-clock time of the target zone (IANA rules),
- * 3. stored so that the device zone displays exactly that wall-clock time.
+ * 1. Its start/end are resolved to correct absolute instants using IANA rules for the source zone.
+ *    Windows zone names used by Outlook/Exchange (e.g. `Pacific Standard Time`) are mapped to
+ *    IANA via the Unicode CLDR `windowsZones.xml` table, so outdated embedded VTIMEZONE rules
+ *    (e.g. DST for `British Columbia Standard Time`) are not used.
+ * 2. The event is stored with those instants and the target zone as its time zone. Calendar apps
+ *    then show it at the right time in whatever zone they display (the device zone, or an
+ *    app-specific zone such as Google Calendar's "Use device time zone: off" setting), and event
+ *    details show the target zone.
  *
- * Because DST rules of the source, target and device zones differ, a recurring series can't be
- * represented by a single RRULE any more. Recurring events are therefore expanded into single
- * instances for a bounded window ([PAST_DAYS] … [FUTURE_DAYS]), each with an own UID.
- *
- * All-day events (DATE values) are left unchanged.
+ * Recurring series are expanded into single instances for a bounded window
+ * ([PAST_DAYS] … [FUTURE_DAYS]) so that every occurrence keeps its source wall-clock time across
+ * DST changes and is resolved with IANA rules. All-day events (DATE values) are left unchanged.
  */
 class WallClockConverter(
     targetZoneId: String,
     private val windowsZones: Map<String, String> = emptyMap(),
-    private val deviceZone: TimeZone = TimeZone.getDefault(),
     private val now: Instant = Instant.now()
 ) {
 
@@ -53,7 +50,8 @@ class WallClockConverter(
         private val TZID_REGEX = Regex("""(TZID[=:])("[^"\r\n]*"|[^;:\r\n]+)""")
     }
 
-    private val target: ZoneId = ZoneId.of(targetZoneId)
+    /** validates the selected zone (throws for unknown IDs) */
+    val target: ZoneId = ZoneId.of(targetZoneId)
 
     /**
      * Replaces Windows time zone names (as used by Outlook/Exchange, e.g. `Pacific Standard Time`)
@@ -93,19 +91,20 @@ class WallClockConverter(
     }
 
     /**
-     * Converts an absolute instant to the "display instant": the instant at which the device
-     * zone shows the same wall-clock time as [target] shows at [epochMillis]. The device step
-     * deliberately uses the device's own rules (java.util), because the calendar app renders
-     * with those rules.
+     * Returns the instant to store. Events are stored as true UTC instants, so every calendar app
+     * renders them correctly in whatever zone *it* uses (device zone, or an app-specific zone such
+     * as Google Calendar's "Use device time zone: off"). The target zone is used to validate the
+     * selection; times are not shifted relative to the device zone, which would only be correct if
+     * the viewing app used the device zone.
      */
-    fun shift(epochMillis: Long): Long {
-        val local = Instant.ofEpochMilli(epochMillis).atZone(target).toLocalDateTime()
-        val cal = java.util.Calendar.getInstance(deviceZone).apply {
-            clear()
-            set(local.year, local.monthValue - 1, local.dayOfMonth, local.hour, local.minute, local.second)
-        }
-        return cal.timeInMillis
-    }
+    @Suppress("UNUSED_PARAMETER")
+    fun shift(epochMillis: Long): Long = epochMillis
+
+    private val targetIcalTz = at.bitfire.ical4android.util.DateUtils.ical4jTimeZone(target.id)
+
+    /** DATE-TIME at the given instant, in the target zone (falls back to UTC) */
+    private fun targetDateTime(millis: Long): DateTime =
+        targetIcalTz?.let { tz -> DateTime(millis).apply { timeZone = tz } } ?: utcDateTime(millis)
 
     private fun utcDateTime(millis: Long) = DateTime(millis).apply { isUtc = true }
 
@@ -167,8 +166,8 @@ class WallClockConverter(
         copy.uid = newUid
         copy.recurrenceId = null
         copy.duration = null
-        copy.dtStart = DtStart(utcDateTime(startMs))
-        copy.dtEnd = DtEnd(utcDateTime(maxOf(endMs, startMs)))
+        copy.dtStart = DtStart(targetDateTime(startMs))
+        copy.dtEnd = DtEnd(targetDateTime(maxOf(endMs, startMs)))
         return copy
     }
 

@@ -23,8 +23,8 @@ android {
         minSdk = 23
         targetSdk = 36
 
-        versionCode = 93
-        versionName = "2.4.4"
+        versionCode = 94
+        versionName = "2.4.5"
 
         setProperty("archivesBaseName", "icsx5-$versionCode-$versionName")
 

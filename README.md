@@ -19,10 +19,10 @@ devices still apply Pacific Standard Time (UTC−08:00) in winter.
 
 * The **Add subscription** (and **Edit subscription**) screen has an optional **Convert To TZ**
   drop-down with a searchable list of all canonical IANA time zones.
-* If a zone is selected, every timed event of that subscription is converted so the calendar shows
-  it at the **wall-clock time of the selected zone**, no matter which zone the event was created in
-  and no matter which zone the device is set to (e.g. device on Mountain time, calendar showing
-  Vancouver time).
+* If a zone is selected, every timed event of that subscription is converted to that zone: its
+  start/end are resolved with current IANA rules and it is stored in the selected zone. The calendar
+  then shows correct times in the zone it displays – e.g. Google Calendar with *Use device time
+  zone* off and GMT−07:00 shows a 10:05 PST meeting at 11:05, regardless of the device zone.
   * Source times are resolved with IANA rules. Windows zone names (`Pacific Standard Time`,
     `British Columbia Standard Time`, …) are mapped to IANA zones with the Unicode CLDR
     `windowsZones.xml` table, so outdated embedded `VTIMEZONE` definitions are not used.
@@ -30,9 +30,7 @@ devices still apply Pacific Standard Time (UTC−08:00) in winter.
     differences between source, target and device zones are handled per occurrence. Modified and
     cancelled occurrences are respected.
   * All-day events are not changed.
-  * When the device time zone changes, converted subscriptions are re-synchronized automatically.
-  * Because the stored times are shifted for display, reminders fire at the displayed
-    (target-zone) wall-clock time.
+  * Events store true instants, so reminders fire at the real meeting time.
 * Leaving the field at **None** keeps the original ICSx⁵ behaviour.
 
 ## Time zone data source
