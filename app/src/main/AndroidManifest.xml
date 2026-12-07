@@ -57,14 +57,6 @@
             tools:node="remove">
         </provider>
 
-        <receiver
-            android:name=".tz.TimeZoneChangedReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-            </intent-filter>
-        </receiver>
-
         <service
             android:name=".AccountAuthenticatorService"
             android:exported="false">
